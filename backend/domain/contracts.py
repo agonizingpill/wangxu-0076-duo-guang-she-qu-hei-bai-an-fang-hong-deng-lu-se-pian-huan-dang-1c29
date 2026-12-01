@@ -1,6 +1,6 @@
 """Inputs for darkroom fit, measured channels and exposed paper pairs."""
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel,ConfigDict,Field
 
@@ -56,3 +56,35 @@ class ReleaseInput(Input):
     exposure: int = Field(gt=0)
     fitted_serial: Code
     seating_ref: Code
+
+
+class ModelVersionInput(Input):
+    paper_class: PaperClass
+    label: Code
+    method: Literal["principal_component","direct_dose"]
+
+
+class BlindStripInput(Signals):
+    sample_ref: Code
+
+
+class BlindTestInput(Input):
+    code: Code
+    paper_class: PaperClass
+    baseline_version: int = Field(gt=0)
+    candidate_version: int = Field(gt=0)
+    training_refs: list[Code] | None = Field(default=None,max_length=500)
+    strips: list[BlindStripInput] = Field(min_length=2,max_length=200)
+
+
+class BlindReading(Input):
+    position: int = Field(gt=0)
+    measured_fog: float = Field(ge=0,le=1,multiple_of=.00001)
+
+
+class RevealInput(Input):
+    readings: list[BlindReading] = Field(min_length=1,max_length=200)
+
+
+class VoidInput(Input):
+    reason: str = Field(min_length=3,max_length=200)

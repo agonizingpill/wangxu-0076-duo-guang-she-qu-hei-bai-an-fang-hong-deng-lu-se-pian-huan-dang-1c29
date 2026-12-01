@@ -13,6 +13,19 @@ def seed(conn):
     )
     conn.execute("INSERT INTO installed_filters(room,serial) VALUES('RED-HALL','R-OLD') ON CONFLICT(room) DO NOTHING")
     conn.execute("INSERT INTO paper_batches(batch,paper_class) VALUES('RC-J08','vc_rc'),('FB-A46','graded_fb') ON CONFLICT(batch) DO NOTHING")
+    for paper in ("vc_rc","graded_fb"):
+        conn.execute(
+            """
+            INSERT INTO model_versions(paper_class,label,method,status,enabled_at,created_by)
+            VALUES(%s,'pcr-2pc','principal_component','enabled',now(),'admin') ON CONFLICT DO NOTHING
+            """,(paper,),
+        )
+        conn.execute(
+            """
+            INSERT INTO model_versions(paper_class,label,method,created_by)
+            VALUES(%s,'dose-direct','direct_dose','admin') ON CONFLICT DO NOTHING
+            """,(paper,),
+        )
     rng=Random(76102)
     data=[]
     for paper,level in (("vc_rc",1),("graded_fb",.76)):
